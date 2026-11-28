@@ -1,0 +1,119 @@
+DATA 266 Homework 12 — Colab run output excerpts
+
+Source: console text and notebook outputs shared during the assignment.
+This is a partial transcript. It includes timestamps where they were visible.
+Screenshot times are local (Pacific) and mark when output was visible.
+The full console stream and exact start/end times were not available.
+
+PART 1 — GPTQ on WikiText-2
+
+GPU check, original setup (console timestamp)
+Checked at (UTC): 2026-11-28T01:57:08+00:00
+Seed: 1980
+GPU: Tesla T4
+Total GPU memory: 14.56 GiB
+PyTorch: 2.14.1+cu130
+PyTorch CUDA build: 13.0
+PASS: GPU computation verified.
+
+Base model: Qwen/Qwen3-0.6B
+Exact revision: c1899de289a04d12100db370d81485cdf75e47ca
+PASS: Base model revision pinned.
+
+Dataset preparation
+Calibration split (train): 36,718 rows
+Evaluation split (test): 4,358 rows
+Evaluation tokens: 299,078
+PASS: Tokenizer and WikiText-2 are ready.
+
+Relevant setup errors from earlier attempts
+ImportError: cannot import name 'XetAuthorizationError' from 'huggingface_hub.errors'
+Note: Dataset preparation passed after restarting the session.
+
+ImportError: Loading a GPTQ quantized model requires optimum (`pip install optimum`)
+Warning: Package(s) not found: gptqmodel, optimum
+Note: Optimum was then installed separately.
+
+ERROR: Cannot install gptqmodel==7.6.0 and transformers==4.57.6 because these package versions have conflicting dependencies.
+gptqmodel 7.6.0 depends on transformers>=5.14.0
+ERROR: ResolutionImpossible
+Note: GPTQModel 7.6.0 and Transformers 5.14.0 were installed. The FP16 benchmark was rerun for the final comparison.
+
+Quantization (output visible Nov 27, 2026, 7:43 PM Pacific)
+Writing model shards: 100%  1/1 [00:15<00:00, 15.83s/it]
+GPTQModel version: 7.6.0
+Base model revision: c1899de289a04d12100db370d81485cdf75e47ca
+Calibration blocks: 64
+AttributeError: 'Qwen3ForCausalLM' object has no attribute 'hf_device_map'
+Note: The error occurred in a print statement after the model was saved. The print statement was removed and the saved model was benchmarked.
+
+Final benchmark output
+Configuration          Perplexity    p50 (ms)    p95 (ms)    Peak GPU (GB)    Disk (MB)
+Base LLM (FP16)            22.439    1251.337    1653.911            1.211     1192.136
+GPTQ LLM (4-bit)           26.188    2604.772    3186.841            0.599      541.920
+
+PART 2 — Knowledge distillation on AG News
+
+Teacher setup and logits
+GPU: Tesla T4
+Teacher folder: /content/hw12_teacher/teacher_model
+Teacher labels: {0: 'WORLD', 1: 'SPORTS', 2: 'BUSINESS', 3: 'SCI/TECH'}
+PASS: BERT teacher loaded on GPU.
+Extracting teacher logits: 100% 1875/1875 [11:56<00:00, 2.78it/s]
+Class order: ['World', 'Sports', 'Business', 'Sci/Tech']
+Teacher logits shape: (120000, 4)
+Saved to: /content/drive/MyDrive/GEN AI HWS/HW12/ag_news_teacher_logits.npy
+PASS: Teacher logits saved for every training sample.
+
+Student training examples: 114,000
+Validation examples: 6,000
+Held-out test examples: 7,600
+PASS: DistilBERT training data prepared.
+
+Teacher benchmark
+Accuracy (%): 94.434
+p50 latency (ms): 9.298
+p95 latency (ms): 12.184
+Peak GPU memory (GB): 0.453
+Size on disk (MB): 437.965
+PASS: BERT teacher benchmark complete.
+
+Temperature sweep (output visible Nov 27, 2026, 9:39 PM Pacific)
+Temperature   Alpha   Validation accuracy (%)
+          1     0.5                    93.883
+          2     0.5                    94.117
+          5     0.5                    93.867
+         10     0.5                    93.933
+Best temperature: 2
+Best validation accuracy: 94.117%
+PASS: Temperature sweep complete.
+
+An initial loss-weight cell raised:
+AssertionError: Enter the three distinct alpha values from Canvas item 3.
+Note: The cell had an empty placeholder. The three Canvas weights were then entered and the loss formula was aligned with Canvas.
+
+Loss-weight sweep (output visible Nov 27, 2026, 10:11 PM Pacific)
+Temperature   Alpha (CE weight)   Validation accuracy (%)
+          2                0.25                    94.117
+          2                0.50                    94.117
+          2                0.75                    94.033
+Best temperature: 2
+Best alpha: 0.25
+Best validation accuracy: 94.117%
+Saved checkpoint: /content/drive/MyDrive/GEN AI HWS/HW12/best_loss_weight_student
+PASS: Loss-weight sweep complete.
+
+Final test comparison (output visible Nov 27, 2026, 10:12 PM Pacific)
+Configuration          Accuracy (%)  p50 (ms)  p95 (ms)  Peak GPU (GB)  Disk (MB)
+Teacher (BERT-base)          94.434     9.298    12.184          0.453    437.965
+Student (T=2, alpha=0.25)    94.079     3.746     4.222          0.292    267.839
+PASS: Teacher–student test comparison complete.
+
+Error analysis and training loss (output visible Nov 27, 2026, 10:13 PM Pacific)
+Class with largest accuracy drop: Sci/Tech
+Teacher correct, student wrong in this class: 70
+
+Selected student's logged mean training loss
+Epoch   Step       Loss
+    1    250   1.217701
+    1   3563   0.325738
